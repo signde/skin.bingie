@@ -186,6 +186,16 @@
         </control>
     </include>
     
+    <expression name="Signde_ListISO">String.IsEqual(ListItem.FileExtension,iso) | String.EndsWith(ListItem.FileNameAndPath,.iso) | String.Contains(ListItem.FileNameAndPath,.iso?)</expression>
+    <expression name="Signde_ListISOBluRay">$EXP[Signde_ListISO] + [String.IsEqual(ListItem.VideoResolution,4K) | String.IsEqual(ListItem.VideoResolution,2160) | String.IsEqual(ListItem.VideoResolution,1080)]</expression>
+    <expression name="Signde_ListISODVD">$EXP[Signde_ListISO] + [String.IsEqual(ListItem.VideoResolution,480) | String.IsEqual(ListItem.VideoResolution,576)]</expression>
+    <expression name="Signde_PlayerISO">String.EndsWith(Player.FileNameAndPath,.iso) | String.Contains(Player.FileNameAndPath,.iso?)</expression>
+    <expression name="Signde_PlayerISOBluRay">$EXP[Signde_PlayerISO] + [String.IsEqual(VideoPlayer.VideoResolution,4K) | String.IsEqual(VideoPlayer.VideoResolution,2160) | String.IsEqual(VideoPlayer.VideoResolution,1080)]</expression>
+    <expression name="Signde_PlayerISODVD">$EXP[Signde_PlayerISO] + [String.IsEqual(VideoPlayer.VideoResolution,480) | String.IsEqual(VideoPlayer.VideoResolution,576)]</expression>
+    <expression name="Signde_HomeISO">String.IsEqual(Window(Home).Property(ListItem.FileExtension),iso) | String.EndsWith(Window(Home).Property(ListItem.FileNameAndPath),.iso) | String.Contains(Window(Home).Property(ListItem.FileNameAndPath),.iso?)</expression>
+    <expression name="Signde_HomeISOBluRay">$EXP[Signde_HomeISO] + [String.IsEqual(Window(Home).Property(ListItem.VideoResolution),4K) | String.IsEqual(Window(Home).Property(ListItem.VideoResolution),2160) | String.IsEqual(Window(Home).Property(ListItem.VideoResolution),1080)]</expression>
+    <expression name="Signde_HomeISODVD">$EXP[Signde_HomeISO] + [String.IsEqual(Window(Home).Property(ListItem.VideoResolution),480) | String.IsEqual(Window(Home).Property(ListItem.VideoResolution),576)]</expression>
+
     <variable name="mediaflags_large_source">
 		<value condition="[String.Contains(ListItem.filename,PDTV) | String.Contains(ListItem.filename,sdtv) | String.Contains(ListItem.filename,sd tv)]">sdtv</value>
 		<value condition="[String.Contains(ListItem.Filename,hdtv) | String.Contains(ListItem.Filename,HDTV) | String.Contains(ListItem.Filename,hd tv)]">hdtv</value>
@@ -194,7 +204,9 @@
 		<value condition="[String.Contains(ListItem.Filename,bluray) | String.Contains(ListItem.Filename,blu-ray) | String.Contains(ListItem.Filename,bdrip) | String.Contains(ListItem.Filename,brrip)]">bluray</value>
 		<value condition="String.Contains(ListItem.Filename,dvb)">dvb</value>
 		<value condition="String.Contains(ListItem.Filename,web-dl) | String.Contains(ListItem.Filename,webdl)">web-dl</value>
-		<value condition="String.Contains(ListItem.Filename,dvd) | String.IsEqual(ListItem.FileExtension,iso) | String.IsEqual(ListItem.FileExtension,ifo)">dvd</value>
+		<value condition="String.Contains(ListItem.Filename,dvd) | String.IsEqual(ListItem.FileExtension,ifo)">dvd</value>
+		<value condition="$EXP[Signde_ListISOBluRay]">bluray</value>
+		<value condition="$EXP[Signde_ListISODVD]">dvd</value>
 		<value condition="!String.IsEmpty(ListItem.VideoCodec)">$INFO[ListItem.VideoCodec]</value>
        
         <value condition="[String.Contains(Player.FileNameAndPath,PDTV) | String.Contains(Player.FileNameAndPath,sdtv)]">sdtv</value>
@@ -204,7 +216,9 @@
 		<value condition="[String.Contains(Player.FileNameAndPath,bluray) | String.Contains(Player.FileNameAndPath,blu-ray) | String.Contains(Player.FileNameAndPath,bdrip) | String.Contains(Player.FileNameAndPath,brrip)]">bluray</value>
 		<value condition="String.Contains(Player.FileNameAndPath,dvb)">dvb</value>
 		<value condition="String.Contains(Player.FileNameAndPath,web-dl) | String.Contains(Player.Filename,webdl)">web-dl</value>
-		<value condition="String.EndsWith(Player.FileNameAndPath,dvd) | String.EmdsWith(Player.FileNameAndPath,.iso) | String.Contains(Player.FileNameAndPath,.ifo)">dvd</value>
+		<value condition="String.EndsWith(Player.FileNameAndPath,dvd) | String.Contains(Player.FileNameAndPath,.ifo) | [$EXP[Signde_PlayerISO] + String.Contains(Player.FileName,dvd)]">dvd</value>
+		<value condition="$EXP[Signde_PlayerISOBluRay]">bluray</value>
+		<value condition="$EXP[Signde_PlayerISODVD]">dvd</value>
 		<value>$INFO[VideoPlayer.VideoCodec]</value>
 	</variable>
 	
@@ -553,9 +567,13 @@
 		<value condition="Window.IsActive(fullscreenvideo) + String.IsEqual(VideoPlayer.VideoResolution,8K)">8K</value>
 		<value condition="Window.IsActive(fullscreenvideo) + [Integer.IsGreater(VideoPlayer.VideoResolution,1080) | String.IsEqual(VideoPlayer.VideoResolution,4K)]">4K</value>
 		<value condition="Window.IsActive(fullscreenvideo) + [String.Contains(Player.FilenameAndPath,blu-ray) | String.Contains(Player.FilenameAndPath,bluray) | String.Contains(Player.FilenameAndPath,bdrip) | String.Contains(Player.FilenameAndPath,bd25) | String.Contains(Player.FilenameAndPath,bd50)]">BD</value>
-		<value condition="Window.IsActive(fullscreenvideo) + String.EndsWith(Player.FileNameAndPath,dvd) | String.EndsWith(Player.FileNameAndPath,.ifo) | String.Contains(Player.FileNameAndPath,.ISO)">DVD</value>
+		<value condition="Window.IsActive(fullscreenvideo) + [String.EndsWith(Player.FileNameAndPath,dvd) | String.EndsWith(Player.FileNameAndPath,.ifo)]">DVD</value>
 		<value condition="Window.IsActive(fullscreenvideo) + String.Contains(Player.FileNameAndPath,WEBDL) | String.Contains(Player.FileNameAndPath,WEB-DL)">WEB-DL</value>
 		<value condition="Window.IsActive(fullscreenvideo) + String.Contains(Player.FileNameAndPath,WEBRIP) | String.Contains(Player.FileNameAndPath,WEB-RIP)">WEBRIP</value>
+		<value condition="Window.IsActive(fullscreenvideo) + $EXP[Signde_PlayerISO] + [String.Contains(Player.FileName,hddvd) | String.Contains(Player.FileName,hd-dvd)]">HD-DVD</value>
+		<value condition="Window.IsActive(fullscreenvideo) + $EXP[Signde_PlayerISO] + String.Contains(Player.FileName,dvd)">DVD</value>
+		<value condition="Window.IsActive(fullscreenvideo) + $EXP[Signde_PlayerISOBluRay]">BD</value>
+		<value condition="Window.IsActive(fullscreenvideo) + $EXP[Signde_PlayerISODVD]">DVD</value>
 		<value condition="Window.IsActive(fullscreenvideo) + Integer.IsGreater(VideoPlayer.VideoResolution,719) + !String.IsEmpty(VideoPlayer.VideoResolution)">HD</value>
 		<value condition="Window.IsActive(fullscreenvideo) + !Integer.IsGreater(VideoPlayer.VideoResolution,719) + !String.IsEmpty(VideoPlayer.VideoResolution)">SD</value>
 		<value condition="Window.IsActive(fullscreenvideo) + !String.IsEmpty(Player.FileExtension)">$INFO[Player.FileExtension]</value>
@@ -564,9 +582,13 @@
 		<value condition="!String.IsEmpty(ListItem.VideoCodec) + [ListItem.IsStereoScopic | String.Contains(ListItem.FileName,.3d.)]">3D</value>
 		<value condition="!String.IsEmpty(ListItem.VideoCodec) + [Integer.IsGreater(ListItem.VideoResolution,1080) | String.IsEqual(ListItem.VideoResolution,4K)]">4K</value>
 		<value condition="!String.IsEmpty(ListItem.VideoCodec) + [String.Contains(ListItem.FilenameAndPath,bdmv) | String.Contains(ListItem.FilenameAndPath,blu-ray) | String.Contains(ListItem.FilenameAndPath,bluray) | String.Contains(ListItem.FilenameAndPath,bdrip) | String.Contains(ListItem.FilenameAndPath,bd25) | String.Contains(ListItem.FilenameAndPath,bd50)]">BD</value>
-		<value condition="!String.IsEmpty(ListItem.VideoCodec) + [String.EndsWith(ListItem.FileNameAndPath,dvd) | String.EndsWith(ListItem.FileNameAndPath,.ifo) | String.EndsWith(ListItem.FileNameAndPath,.iso)]">DVD</value>
+		<value condition="!String.IsEmpty(ListItem.VideoCodec) + [String.EndsWith(ListItem.FileNameAndPath,dvd) | String.EndsWith(ListItem.FileNameAndPath,.ifo)]">DVD</value>
 		<value condition="!String.IsEmpty(ListItem.VideoCodec) + [String.Contains(ListItem.FileNameAndPath,WEBDL) | String.Contains(ListItem.FileNameAndPath,WEB-DL)]">WEB-DL</value>
 		<value condition="!String.IsEmpty(ListItem.VideoCodec) + [String.Contains(ListItem.FileNameAndPath,WEBRIP) | String.Contains(ListItem.FileNameAndPath,WEB-RIP)]">WEBRIP</value>
+		<value condition="!String.IsEmpty(ListItem.VideoCodec) + $EXP[Signde_ListISO] + [String.Contains(ListItem.FileName,hddvd) | String.Contains(ListItem.FileName,hd-dvd)]">HD-DVD</value>
+		<value condition="!String.IsEmpty(ListItem.VideoCodec) + $EXP[Signde_ListISO] + String.Contains(ListItem.FileName,dvd)">DVD</value>
+		<value condition="!String.IsEmpty(ListItem.VideoCodec) + $EXP[Signde_ListISOBluRay]">BD</value>
+		<value condition="!String.IsEmpty(ListItem.VideoCodec) + $EXP[Signde_ListISODVD]">DVD</value>
 		<value condition="!String.IsEmpty(ListItem.VideoCodec) + Integer.IsGreater(ListItem.VideoResolution,719) + !String.IsEmpty(ListItem.VideoResolution)">HD</value>
 		<value condition="!String.IsEmpty(ListItem.VideoCodec) + !Integer.IsGreater(ListItem.VideoResolution,719) + !String.IsEmpty(ListItem.VideoResolution)">SD</value>
 		<value condition="!String.IsEmpty(ListItem.VideoCodec) + !String.IsEmpty(ListItem.FileExtension)">$INFO[ListItem.FileExtension]</value>
@@ -574,9 +596,13 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + [Window(Home).Property(ListItem.IsStereoScopic) | String.Contains(Window(Home).Property(ListItem.FileName),.3d.)]">3D</value>
         <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + [Integer.IsGreater(Window(Home).Property(ListItem.VideoResolution),1080) | String.IsEqual(Window(Home).Property(ListItem.VideoResolution),4K)]">4K</value>
         <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + [String.Contains(Window(Home).Property(ListItem.FilenameAndPath),blu-ray) | String.Contains(Window(Home).Property(ListItem.FilenameAndPath),bluray) | String.Contains(Window(Home).Property(ListItem.FilenameAndPath),bdrip) | String.Contains(Window(Home).Property(ListItem.FilenameAndPath),bd25) | String.Contains(Window(Home).Property(ListItem.FilenameAndPath),bd50)]">BD</value>
-        <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + [String.EndsWith(Window(Home).Property(ListItem.FileNameAndPath),dvd) | String.EndsWith(Window(Home).Property(ListItem.FileNameAndPath),.ifo) | String.EndsWith(Window(Home).Property(ListItem.FileNameAndPath),.iso)]">DVD</value>
+        <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + [String.EndsWith(Window(Home).Property(ListItem.FileNameAndPath),dvd) | String.EndsWith(Window(Home).Property(ListItem.FileNameAndPath),.ifo)]">DVD</value>
         <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + [String.Contains(Window(Home).Property(ListItem.FileNameAndPath),WEBDL) | String.Contains(Window(Home).Property(ListItem.FileNameAndPath),WEB-DL)]">WEB-DL</value>
         <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + [String.Contains(Window(Home).Property(ListItem.FileNameAndPath),WEBRIP) | String.Contains(Window(Home).Property(ListItem.FileNameAndPath),WEB-RIP)]">WEBRIP</value>
+        <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + $EXP[Signde_HomeISO] + [String.Contains(Window(Home).Property(ListItem.FileName),hddvd) | String.Contains(Window(Home).Property(ListItem.FileName),hd-dvd)]">HD-DVD</value>
+        <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + $EXP[Signde_HomeISO] + String.Contains(Window(Home).Property(ListItem.FileName),dvd)">DVD</value>
+        <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + $EXP[Signde_HomeISOBluRay]">BD</value>
+        <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + $EXP[Signde_HomeISODVD]">DVD</value>
         <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + [Integer.IsGreater(Window(Home).Property(ListItem.VideoResolution),719) + !String.IsEmpty(Window(Home).Property(ListItem.VideoResolution))]">HD</value>
         <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + [!Integer.IsGreater(Window(Home).Property(ListItem.VideoResolution),719) + !String.IsEmpty(Window(Home).Property(ListItem.VideoResolution))]">SD</value>
         <value condition="!String.IsEmpty(Window(Home).Property(ListItem.VideoCodec)) + !String.IsEmpty(Window(Home).Property(ListItem.FileExtension))">$INFO[Window(Home).Property(ListItem.FileExtension)]</value>
